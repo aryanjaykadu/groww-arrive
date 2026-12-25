@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Groww Arrive prototype</title>
+<meta name="claude:search" content="A clickable app prototype for a savings goal planner called Groww Arrive, made as a student concept. You type a goal in your own words, pick how to close the gap, rehearse bad days, then fast-forward months and trigger shocks such as a price jump or missed pay, approving every change. Pastel blue and pink phone mock-up with controls beside it. Also known as a goal-based investing simulator.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@500..800&family=Inter:wght@400..700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#2F3A56;--body:#4A5470;--mute:#59627C;--paper:#FBF9FB;--blue:#446392;--rose:#A0495F;--line:#C9D3E3;--pink:#F6E1E7;--pinkp:#F8E4EA;--sky:#E3ECF6;--skyp:#CFDEF0;--debt:#7E9DC8;--eq:#DB8FA0;--sav:#B5C9E4}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--pink);color:var(--body);font:16px/1.5 Inter,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Anek Latin",Arial,sans-serif;color:var(--ink);line-height:1.08;margin:0}
+h1{font-size:clamp(32px,4vw,44px);font-weight:750}
+h2{font-size:28px;font-weight:700}
+h3{font-size:21px;font-weight:700}
+p{margin:0}
+b{color:var(--ink)}
+button,input,select,textarea{font:inherit;color:var(--ink)}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:0;padding:10px 16px;font-weight:600}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.page{max-width:1240px;margin:0 auto;padding:28px 20px 32px;display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+.intro{display:grid;gap:10px;align-content:start}
+.intro p{max-width:56ch}
+
+/* phone */
+#phone{background:var(--paper);display:flex;flex-direction:column;border-radius:20px;border:4px solid #9DB2D0;overflow:hidden;scroll-margin-top:8px}
+#bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 20px 10px;background:var(--sky)}
+#bar .big{font-size:22px;font-weight:750;color:var(--rose)}
+#bar span{font-size:14px;color:var(--mute)}
+#app{padding:22px 20px 24px;display:flex;flex-direction:column;gap:16px;flex:1;outline:0}
+#app>*{flex-shrink:0}
+#app h2:focus{outline:0}
+#tabs{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);background:#fff;position:sticky;bottom:0}
+#tabs[hidden]{display:none}
+#tabs button{background:none;border-radius:0;padding:12px 4px;font-size:14px;color:var(--mute);border-top:3px solid transparent}
+#tabs button[aria-current=page]{color:var(--blue);border-top-color:var(--blue)}
+.acts{display:grid;gap:10px;margin-top:auto;padding-top:6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.go{background:var(--blue);color:#fff}
+.go:hover{background:#39557F}
+.soft{background:var(--sky)}
+.soft:hover{background:var(--skyp)}
+.link{background:none;color:var(--blue);text-decoration:underline;text-underline-offset:4px;padding:10px 0;text-align:left}
+.say{background:var(--pinkp);border-radius:16px;padding:12px 14px;color:var(--ink)}
+.box{border:1.5px solid var(--line);border-radius:14px;padding:14px;background:#fff;display:grid;gap:6px}
+.who{font-size:14px;font-weight:600;color:var(--blue)}
+.sm{font-size:14px}
+.bad{color:var(--rose)}
+.bad b{color:inherit}
+label,.lab{display:grid;gap:5px;font-weight:600;color:var(--ink);font-size:15px}
+label small,.lab small{font-weight:400;color:var(--mute);font-size:14px}
+input,select,textarea{width:100%;min-height:46px;border:1.5px solid #9DB2D0;border-radius:12px;padding:10px 12px;background:#fff;font-size:16px;font-weight:500}
+textarea{min-height:92px;resize:vertical;line-height:1.45}
+input[type=range]{padding:0;border:0;accent-color:var(--rose);background:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{background:var(--sky);font-weight:500;text-align:left;line-height:1.35}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button{background:#fff;border:1.5px solid var(--line);font-weight:500}
+[aria-pressed=true]{border-color:var(--blue)!important;box-shadow:inset 0 0 0 1.5px var(--blue);font-weight:600!important}
+.opt{display:grid;gap:2px;text-align:left;background:#fff;border:1.5px solid var(--line);padding:12px 14px;font-weight:400;color:var(--body)}
+.opt b{font-size:17px}
+.opt i{font-style:normal;font-size:14px;color:var(--rose);font-weight:600}
+.opt[disabled]{opacity:.6;cursor:default}
+.err{color:var(--rose);font-weight:600;font-size:15px}
+.mix{display:flex;height:22px;border-radius:6px;overflow:hidden;background:var(--sky)}
+.mix i{display:block}
+.d{background:var(--debt)}.e{background:var(--eq)}.s{background:var(--sav)}
+.mixrow{display:grid;grid-template-columns:44px 1fr;gap:4px 10px;align-items:center;font-size:14px}
+.mixrow span:last-child{grid-column:2}
+.key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.kv{display:flex;justify-content:space-between;gap:12px}
+.kv b{text-align:right;flex:0 1 auto}.kv span{flex:none;max-width:60%}
+.path{display:flex;align-items:flex-end;gap:2px;height:150px}
+.path div{flex:1;display:flex;flex-direction:column;border-radius:2px;overflow:hidden}
+.path .now{outline:2px solid var(--ink)}
+.ends{display:flex;justify-content:space-between;font-size:14px;color:var(--mute)}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat div{background:#fff;border-radius:12px;padding:10px 12px;border:1.5px solid var(--line)}
+.stat .big{font-size:24px;font-weight:700}
+.alert{background:var(--pinkp);border-radius:14px;padding:14px;display:grid;gap:8px}
+svg{display:block;width:100%;height:auto}
+svg text{font:600 13px Inter,Arial,sans-serif;fill:var(--mute)}
+ol.log{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+ol.log li{border-top:1px solid var(--line);padding-top:10px}
+.dots{display:flex;gap:6px}.dots i{height:6px;flex:1;border-radius:3px;background:var(--skyp)}.dots .on{background:var(--blue)}
+
+/* side panels */
+.panel{background:var(--sky);border-radius:20px;padding:20px;display:grid;gap:14px;align-content:start}
+.panel .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:8px}
+.panel .grid button{background:#fff;text-align:left;line-height:1.3;padding:10px 12px}
+.panel .grid small{display:block;font-weight:400;color:var(--mute);font-size:13.5px}
+.panel button:disabled{opacity:.55;cursor:default}
+.panel .grid button:not(:disabled):hover{background:var(--skyp)}
+.panel .wide{background:#fff}
+.panel .grid.time{grid-template-columns:repeat(3,1fr)}.panel .time button{text-align:center;padding:10px 6px}
+.panel .evs button:last-child:nth-child(odd){grid-column:1/-1}
+.steps{list-style:none;margin:0;padding:0;display:grid}
+.steps li{display:grid;grid-template-columns:1fr auto;gap:2px 14px;border-top:1.5px solid #B9C9DF;padding:10px 0}
+.steps li:first-child{border-top:0;padding-top:0}
+.steps b:last-of-type{text-align:right}
+.steps span{grid-column:1/-1;font-size:14px}
+.rule{background:#fff;border-radius:14px;padding:14px;display:grid;gap:4px}
+footer{font-size:14px;max-width:1240px;margin:0 auto;padding:0 20px 32px}footer p{max-width:90ch}
+@media(min-width:700px){
+ .page{grid-template-columns:minmax(320px,380px) minmax(0,1fr);grid-template-areas:"i i" "p d" "p c";grid-template-rows:auto auto 1fr}
+ .intro{grid-area:i}#phone{grid-area:p}#dir{grid-area:d}#core{grid-area:c}
+ #phone{height:780px;border-radius:38px;border-width:6px;align-self:start}
+ #app{overflow-y:auto;padding-bottom:0}
+ #app>:last-child:not(.acts){margin-bottom:24px}
+ .acts{position:sticky;bottom:0;background:var(--paper);padding:12px 0 18px;box-shadow:0 -10px 12px -8px var(--paper)}
+}
+@media(min-width:1120px){
+ .page{grid-template-columns:minmax(0,1fr) 390px minmax(0,1fr);grid-template-areas:"i p c" "d p c";grid-template-rows:auto 1fr;column-gap:32px;padding-top:32px}
+ #phone{height:min(820px,calc(100vh - 64px));min-height:640px;position:sticky;top:20px}
+ #core{align-self:start}
+}
+@media(prefers-reduced-motion:no-preference){#app>*{animation:in .22s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}.still>*{animation:none!important}}
+</style>
+</head>
+<body>
+<main class="page">
+<section class="intro">
+<h1>Groww Arrive prototype</h1>
+<p>Set a goal, approve a plan, then make something go wrong. The phone works, and every number is worked out live.</p>
+</section>
+
+<section id="phone" aria-label="Arrive app">
+<div id="bar"><span class="big">Arrive</span><span id="when"></span></div>
+<div id="app"></div>
+<nav id="tabs" aria-label="App sections" hidden></nav>
+</section>
+
+<section class="panel" id="dir" aria-label="Demo controls"></section>
+<section class="panel" id="core" aria-label="Inside Arrive Core"></section>
+
+</main>
+<footer><p>Student concept for PMx 2027 Round 1 (UDGAM, IIT Guwahati). Not a Groww product. Sample prices and practice money only: no accounts, no real orders, no investment advice. Returns are assumptions, not promises.</p></footer>
+
+<script>
+/* ENGINE START: the same rules as arrive_core.py. No AI in this block. */
+const Core=(()=>{
+ const R={debt:.07,save:.03,stress:.4,exit:6,land:3};
+ const F=r=>(1+r)**(1/12);
+ const tot=s=>s.debt+s.eq+s.sav;
+ const priceAt=(s,n)=>s.price*(1+s.g)**((n-s.m)/12);
+ const make=o=>({m:0,eq:0,sav:0,rd:R.debt,pause:0,settled:-1,held:-1,slice:0,ask:'',no:{},...o});
+
+ // Month by month from today. Equity is always counted at zero return.
+ function project(s,o={}){
+  const n=o.n??s.n,pay=o.pay??s.pay,land=o.land!==false;
+  let debt=s.debt+(o.lump||0),eq=s.eq*(o.stress?1-R.stress:1),sav=s.sav;
+  if(o.out){debt+=eq;eq=0}
+  const move=(t,first)=>{
+   if(eq&&t>=n-R.exit&&!(first&&s.held===s.m)){debt+=eq;eq=0}
+   if(land&&t>=n-R.land&&t<n&&!(first&&s.settled===s.m)){const x=debt/(n-t);debt-=x;sav+=x}
+  };
+  move(s.m,true);
+  const rows=[{m:s.m,debt,eq,sav}];
+  for(let t=s.m+1;t<=n;t++){
+   debt*=F(s.rd);sav*=F(R.save);
+   const amt=t<=s.m+s.pause?0:pay;
+   if(land&&t>n-R.land)sav+=amt;else debt+=amt;
+   move(t);rows.push({m:t,debt,eq,sav});
+  }
+  return{end:debt+eq+sav,rows};
+ }
+ const cushion=(s,o={})=>project(s,o).end-priceAt(s,o.n??s.n);
+ function solve(s,o={}){ // smallest monthly amount that reaches the target
+  let lo=0,hi=5e6;for(let i=0;i<70;i++){const x=(lo+hi)/2;cushion(s,{...o,pay:x})<0?lo=x:hi=x}return hi;
+ }
+ function maxSlice(s){ // largest slice that still reaches the target after a 40% fall
+  if(s.n-s.m<=R.exit||cushion(s)<0)return 0;
+  const all=s.debt+s.eq;let lo=0,hi=all;
+  for(let i=0;i<60;i++){const x=(lo+hi)/2;cushion({...s,debt:all-x,eq:x},{stress:1})>=0?lo=x:hi=x}return lo;
+ }
+ function waitFor(s,o={},max=12){for(let k=1;k<=max;k++)if(cushion(s,{...o,n:s.n+k})>=0)return k;return 0}
+ function sooner(s,o={}){for(let n=s.m+1;n<s.n;n++)if(cushion(s,{...o,n})>=0)return n;return 0}
+ function step(s){ // one real month. Scheduled moves wait for approval.
+  s.m++;s.debt*=F(s.rd);s.sav*=F(R.save);s.price*=F(s.g);
+  const amt=s.pause>0?0:s.pay;if(s.pause>0)s.pause--;
+  if(s.m>s.n-R.land)s.sav+=amt;else s.debt+=amt;
+ }
+ function odds(s,pay=s.pay,sims=60000){ // everything in equity: 11% a year, 16% volatility
+  let a=7;const rnd=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  const g=()=>Math.sqrt(-2*Math.log(1-rnd()))*Math.cos(6.283185307*rnd());
+  const v=.16/Math.sqrt(12),mu=Math.log(1.11)/12-v*v/2,goal=priceAt(s,s.n),ends=[];
+  for(let i=0;i<sims;i++){let b=tot(s);for(let t=s.m;t<s.n;t++)b=b*Math.exp(mu+v*g())+pay;ends.push(b)}
+  ends.sort((x,y)=>x-y);
+  return{ontime:ends.filter(e=>e>=goal).length/sims,short:Math.max(0,goal-ends[Math.floor(sims*.05)])};
+ }
+ return{R,F,tot,priceAt,make,project,cushion,solve,maxSlice,waitFor,sooner,step,odds};
+})();
+/* ENGINE END */
+</script>
+
+<script>
+{
+const {R,tot,priceAt,make,project,cushion,solve,maxSlice,waitFor,sooner,step,odds}=Core;
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rs=n=>(n<0?'−':'')+'₹'+Math.abs(Math.round(n)).toLocaleString('en-IN');
+const up=(n,k)=>Math.ceil(n/k-1e-9)*k,down=(n,k)=>Math.floor(n/k+1e-9)*k;
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const lab=m=>MON[(11+m)%12]+' '+(2026+Math.floor((11+m)/12)); // month 0 is December 2026
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+const ITEMS={bike:['Bike',120000,5],laptop:['Laptop',70000,3],phone:['Phone',30000,3],course:['Course fee',100000,8],deposit:['Flat deposit',150000,5],trip:['Trip',60000,6],other:['Something else','',6]};
+const SAMPLE='Dec 2028 tak bike leni hai. ₹40,000 hain.';
+const blank=()=>({text:SAMPLE,item:'',price:'',g:'',n:'',saved:'',pay0:'',income:'',steady:'',fund:'',src:{},choice:'',slice:0});
+const fresh=()=>({screen:'goal',tab:'chase',f:blank(),s:null,hist:[],log:[],notes:{},drill:0,pick:'',ev:null,tip:'',tipOut:null,cricket:true,err:'',all:false,asked:0});
+let S=fresh();
+const thing=()=>S.f.item==='other'||!S.f.item?'goal':ITEMS[S.f.item][0].toLowerCase();
+
+/* ---------- Reads the sentence. Stands in for the AI, and never sets an amount of money to invest. ---------- */
+function read(text){
+ let t=' '+text.toLowerCase().replace(/[०-९]/g,d=>'०१२३४५६७८९'.indexOf(d)).replace(/(\d),(?=\d)/g,'$1')+' ';
+ const o={src:{}},pick=[['bike',/bike|scooty|scooter|motorcycle|bullet|activa|बाइक|स्कूटी|स्कूटर/],['laptop',/laptop|macbook|लैपटॉप/],['phone',/iphone|phone|mobile|फ़ोन|फोन/],['course',/course|fees?\b|coaching|degree|कोर्स|फीस/],['deposit',/deposit|flat|rent|फ्लैट/],['trip',/trip|travel|goa|holiday|घूमने/]].find(x=>x[1].test(t));
+ if(pick){o.item=pick[0];o.src.item=1}
+ const names=[['jan','जनवरी'],['feb','फरवरी'],['mar','मार्च'],['apr','अप्रैल'],['may','मई'],['jun','जून'],['jul','जुलाई'],['aug','अगस्त'],['sep','सितंबर'],['oct','अक्टूबर'],['nov','नवंबर'],['dec','दिसंबर']];
+ names.forEach((a,i)=>{const r=t.match(new RegExp('(?:\\b'+a[0]+'[a-z]*|'+a[1]+')\\.?\\s*(20\\d\\d)'));if(r)o.n=(+r[1]-2026)*12+i-11});
+ let r=t.match(/(\d+(?:\.\d+)?)\s*(months?|mahine|mahino|महीन)/);if(r&&o.n===undefined&&!/(a|per|har|हर)\s*$/.test(t.slice(0,r.index)))o.n=Math.round(+r[1]);
+ r=t.match(/(\d+(?:\.\d+)?)\s*(years?|saal|sal\b|साल)/);if(r&&o.n===undefined)o.n=Math.round(r[1]*12);
+ if(o.n!==undefined)o.src.n=1;
+ const re=/(₹|rs\.?|inr)?\s*(\d+(?:\.\d+)?)\s*(lakhs?|lacs?|लाख|k\b|hazaa?r|thousand|हज़ार|हजार)?/g,left=[];let q;
+ while(q=re.exec(t)){
+  const end=q.index+q[0].length,after=t.slice(end,end+26),before=t.slice(Math.max(0,q.index-22),q.index);
+  if(!q[1]&&!q[3]&&(/^20\d\d$/.test(q[2])||+q[2]<500||/^\s*(months?|mahin|years?|saal|साल|महीन|gb|cc)/.test(after)))continue;
+  const v=q[2]*(/lakh|lac|लाख/.test(q[3]||'')?1e5:q[3]?1e3:1);
+  if(/^[^.₹\d]{0,14}(a month|per month|\/ ?month|monthly|mahin|महीन)/.test(after)||/(har mahine|every month|monthly|हर महीने)[^.₹\d]{0,14}$/.test(before)){o.pay0=v;o.src.pay0=1}
+  else if(/^\s*(hain|hai\b|saved|already|bach|jama|हैं|है|बचा|जमा)/.test(after)||/(saved|have|already|bach\w*|jama|बचाए|पास)[^.₹\d]{0,10}$/.test(before)){o.saved=v;o.src.saved=1}
+  else left.push(v);
+ }
+ left.sort((a,b)=>b-a);
+ if(left.length){o.price=left.shift();o.src.price=1}
+ if(left.length&&o.saved===undefined){o.saved=left.shift();o.src.saved=1}
+ return o;
+}
+
+/* ---------- Steps 1 to 4 for the set-up screens ---------- */
+function derive(f){
+ const s0=make({n:+f.n,debt:+f.saved,pay:+f.pay0,price:+f.price,g:f.g/100,income:+f.income});
+ const goal=priceAt(s0,s0.n),raw=project(s0,{land:false}).end,fits=cushion(s0)>=0;
+ const need=solve(s0,{land:false}),pay=up(solve(s0),100);
+ const grid=f.price<30000?500:1000,can=raw/(1+s0.g)**(s0.n/12),less=down(project(s0).end/(1+s0.g)**(s0.n/12),grid);
+ const w0=waitFor(s0,{land:false},36-s0.n),w=waitFor(s0,{},36-s0.n);
+ const cap=.02*f.income,extra=need-f.pay0;
+ const best=fits?'keep':extra<=cap?'more':w?'wait':'less';
+ return{s0,goal,raw,fits,need,pay,can,less,w0,w,extra,cap,best};
+}
+function planned(f){
+ const d=derive(f),s={...d.s0};
+ if(f.choice==='more')s.pay=d.pay;
+ if(f.choice==='wait')s.n+=d.w;
+ if(f.choice==='less')s.price=d.less;
+ const full=maxSlice(s),k=f.fund==='no'?0:f.steady==='variable'?.75:1;
+ return{...d,s,full,k,limit:full*k};
+}
+function begin(f){const p=planned(f),s=p.s;s.debt-=f.slice;s.eq=+f.slice;s.slice=+f.slice;return s}
+
+/* ---------- Events and the rule each one triggers ---------- */
+const EV={
+ dip:{name:'Equity falls 15%',sub:'Market dip',rule:'Equity falls: keep the schedule. No panic sale, no buying to catch up.',go:s=>{s.eq*=.85}},
+ rally:{name:'Equity rises 25%',sub:'Market rally',rule:'Equity rises: move the gain to debt, back to the agreed slice.',go:s=>{s.eq*=1.25}},
+ price:{name:'Price jumps',sub:'5 points above plan',rule:'Price or tax changes: rerun steps 1 to 4. Offer a top-up, new date or new model.',go:s=>{s.price*=(1+s.g+.05)/(1+s.g)}},
+ rate:{name:'Repo rate cut',sub:'Debt returns −0.5',rule:'Rates change: use the cushion first. Ask for more only if it runs out.',go:s=>{s.rd=Math.max(.02,s.rd-.005)}},
+ job:{name:'Two paydays missed',sub:'Job loss',rule:'Income stops: equity to debt, pause payments, replan when pay returns.',go:s=>{s.pause=2;s.ask='job'}},
+ raise:{name:'20% pay raise',sub:'Good news',rule:'Income rises: offer to save a tenth of it and arrive sooner.',go:s=>{s.gain=.2*s.income;s.income*=1.2;s.ask='raise'}},
+ tax:{name:'GST cut',sub:'28% to 18%',rule:'Price or tax changes: rerun steps 1 to 4. Offer an earlier date or a smaller payment.',go:s=>{s.price*=1.18/1.28;s.ask='tax'}}};
+
+/* What needs approval now. Recomputed each time, so it can never go stale. */
+function review(s){
+ const goal=priceAt(s,s.n),c=cushion(s),left=s.n-s.m,it=thing();
+ const now={debt:s.debt,eq:s.eq,sav:s.sav},safe={debt:s.debt+s.eq,eq:0,sav:s.sav};
+ const out=x=>{x.debt+=x.eq;x.eq=0;x.slice=0};
+ if(s.ask==='job')return{kind:'job',title:'Pause now. We’ll replan when you’re paid again.',
+  why:s.eq>1?'With no income, risk goes first. Your next two payments are paused, with no penalty.':'Your next two payments are paused, with no penalty. You hold no equity, so nothing else has to change.',
+  now,after:safe,also:[['Payments paused','2 months']],skip:'payments still pause, but your equity stays exposed while you have no income.',
+  opts:[{id:'ok',label:s.eq>1?'Approve pause and move':'Approve the pause',log:'Paused two payments'+(s.eq>1?' and moved '+rs(s.eq)+' from equity to debt':''),go:x=>{out(x);x.ask=''}}]};
+ if(c<-1&&!s.pause&&!s.no.short){
+  const opts=[],o={out:true},k=waitFor(s,o),needsMove=s.eq>1;
+  const mv=needsMove?' and moved '+rs(s.eq)+' from equity to debt':'';
+  let extra=0;
+  if(left>1){extra=up(solve(s,o)-s.pay,5);opts.push({id:'more',label:needsMove?'Approve both':'Save '+rs(extra)+' more a month',big:extra<=.02*s.income,log:'Raised payments by '+rs(extra)+' a month'+mv,go:x=>{out(x);x.pay+=extra}})}
+  else{const lump=up(-c+1,10);extra=lump;opts.push({id:'lump',label:'Add '+rs(lump)+' once',big:true,log:'Added '+rs(lump)+' once'+mv,go:x=>{out(x);x.debt+=lump}})}
+  if(k)opts.push({id:'wait',label:'Wait '+plural(k,'month'),log:'Moved the date to '+lab(s.n+k)+mv,go:x=>{out(x);x.n+=k}});
+  if(!opts[0].big&&opts[1])opts.reverse();
+  const both=opts[0].id==='more'&&needsMove;
+  return{kind:'short',title:'Your plan is '+rs(-c)+' short',why:needsMove?'Your cushion is used up, so risk goes first. Your equity slice moves to debt, then we close the gap.':'Your cushion is used up. Here is the smallest change that gets you back on time.',
+   now,after:safe,also:[['New target',rs(goal)],...(both?[['Also save','+'+rs(extra)+' a month']]:[]),...(k?[['Or wait until',lab(s.n+k)]]:[])],skip:'you end about '+rs(-c)+' short on '+lab(s.n)+'.',opts};
+ }
+ if(s.eq>1&&left<=R.exit&&s.held!==s.m)return{kind:'exit',title:'Time to take equity out',why:'You’re '+plural(left,'month')+' from your '+it+'. Equity leaves now, whatever markets are doing, so a late fall can’t touch it.',now,after:safe,also:[],skip:rs(s.eq)+' stays in equity, close to your date.',
+  opts:[{id:'ok',label:'Approve '+rs(s.eq)+' to debt',log:'Moved '+rs(s.eq)+' from equity to debt',go:out}]};
+ if(s.eq>1&&left>R.exit&&!s.no.thin&&cushion(s,{stress:1})<-1)return{kind:'thin',title:'Your cushion is thinner now',why:'After a 40% fall your '+it+' would no longer be fully funded, so the slice is too big.',now,after:safe,also:[],skip:'a deep fall could leave you short.',
+  opts:[{id:'ok',label:'Approve '+rs(s.eq)+' to debt',log:'Moved '+rs(s.eq)+' from equity to debt',go:out}]};
+ if(left>0&&left<=R.land&&s.debt>1&&s.settled!==s.m){const x=s.debt/left;return{kind:'land',title:'Landing, move '+(R.land+1-left)+' of 3',why:'In the last three months your money moves to savings, so it’s ready on the day.',now,after:{debt:s.debt-x,eq:s.eq,sav:s.sav+x},also:[],skip:'the money stays in debt funds and may take longer to reach you.',
+  opts:[{id:'ok',label:'Approve '+rs(x)+' to savings',log:'Moved '+rs(x)+' from debt to savings',go:y=>{y.debt-=x;y.sav+=x;y.settled=y.m}}]}}
+ if(s.eq>s.slice*1.05+1&&!s.no.sweep){const x=s.eq-s.slice;return{kind:'sweep',title:'You don’t need more risk. Bank the gain.',why:'Your slice grew past the '+rs(s.slice)+' you agreed. Moving the extra to debt locks it in for your '+it+'.',now,after:{debt:s.debt+x,eq:s.slice,sav:s.sav},also:[],skip:'your plan still works, but the gain stays at risk.',
+  opts:[{id:'ok',label:'Approve '+rs(x)+' to debt',log:'Banked a gain of '+rs(x),go:y=>{y.debt+=x;y.eq=y.slice}}]}}
+ if(s.ask==='raise'){const x=up(.1*s.gain,10),n=sooner(s,{out:true,pay:s.pay+x});if(n)return{kind:'raise',title:rs(x)+' more gets you there '+plural(s.n-n,'month')+' early',why:'That’s a tenth of your raise. The rest is yours to spend.',now,after:safe,also:[['New payment',rs(s.pay+x)+' a month'],['New date',lab(n)]],skip:'nothing changes. You still arrive in '+lab(s.n)+'.',
+  opts:[{id:'ok',label:'Approve and arrive '+lab(n),log:'Raised payments by '+rs(x)+' and moved the date to '+lab(n),go:y=>{out(y);y.pay+=x;y.n=n;y.ask=''}}]}}
+ if(s.ask==='tax'){const n=sooner(s,{out:true}),p=up(solve(s,{out:true}),100),o=[];
+  if(n)o.push({id:'ok',label:'Buy sooner, '+lab(n),log:'Moved the date up to '+lab(n),go:y=>{out(y);y.n=n;y.ask=''}});
+  if(p<s.pay)o.push({id:'less',label:'Save '+rs(p)+' a month',log:'Cut payments to '+rs(p)+' a month',go:y=>{out(y);y.pay=p;y.ask=''}});
+  if(o.length)return{kind:'tax',title:'Your '+it+' got cheaper',why:'Buy sooner or save less. With less to reach, you don’t need equity at all.',now,after:safe,also:[['New target',rs(goal)]],skip:'you end with about '+rs(c)+' left over.',opts:o}}
+ return null;
+}
+
+/* ---------- Drawing helpers ---------- */
+const pct=(v,t)=>t?v/t*100:0,p1=x=>(Math.round(x*10)/10)+'%';
+const mixbar=b=>{const t=tot(b);return`<span class="mix"><i class="d" style="width:${pct(b.debt,t)}%"></i><i class="e" style="width:${pct(b.eq,t)}%"></i><i class="s" style="width:${pct(b.sav,t)}%"></i></span>`};
+const mixtext=b=>{const t=tot(b);return[['debt',b.debt],['equity',b.eq],['savings',b.sav]].filter(x=>x[1]>1).map(x=>p1(pct(x[1],t))+' '+x[0]).join(', ')||'Nothing yet'};
+const mixrow=(n,b)=>`<div class="mixrow"><span>${n}</span>${mixbar(b)}<span>${mixtext(b)}</span></div>`;
+const key='<div class="key"><span><i class="d"></i>Debt fund</span><span><i class="e"></i>Equity</span><span><i class="s"></i>Savings</span></div>';
+function path(rows,now){const top=Math.max(...rows.map(tot));return`<div class="path" role="img" aria-label="Where the money sits each month, from ${lab(rows[0].m)} to ${lab(rows.at(-1).m)}">${rows.map(r=>`<div class="${r.m===now?'now':''}" style="height:${tot(r)/top*100}%"><i class="s" style="flex:${r.sav}"></i><i class="e" style="flex:${r.eq}"></i><i class="d" style="flex:${r.debt}"></i></div>`).join('')}</div><div class="ends"><span>${lab(rows[0].m)}</span><span>${lab(rows.at(-1).m)}</span></div>`}
+function worm(s){
+ const W=330,H=170,goal=priceAt(s,s.n),pr=project(s).rows,top=Math.max(goal,tot(pr.at(-1)),...S.hist.map(h=>h[1]))*1.08,x=m=>6+m/s.n*(W-16),y=v=>H-6-v/top*(H-14);
+ const ln=a=>a.map((p,i)=>(i?'L':'M')+x(p[0]).toFixed(1)+' '+y(p[1]).toFixed(1)).join(' ');
+ const h=S.hist,l=h.at(-1);
+ return`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Saved ${rs(l[1])} so far, heading for ${rs(tot(pr.at(-1)))} against a target of ${rs(goal)}"><line x1="6" x2="${W-6}" y1="${y(goal)}" y2="${y(goal)}" stroke="#2F3A56" stroke-width="2" stroke-dasharray="2 6" stroke-linecap="round"/><text x="6" y="${y(goal)+18}">Target ${rs(goal)}</text><path d="${ln(pr.map(r=>[r.m,tot(r)]))}" fill="none" stroke="#7E9DC8" stroke-width="3" stroke-dasharray="5 6"/><path d="${ln(h)}" fill="none" stroke="#446392" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${x(l[0])}" cy="${y(l[1])}" r="7" fill="#A0495F"/></svg>`}
+const btn=(act,label,cls='go',extra='')=>`<button class="${cls}" data-act="${act}" ${extra}>${label}</button>`;
+const head=t=>`<h2 tabindex="-1">${t}</h2>`;
+const err=()=>S.err?`<p class="err" role="alert">${S.err}</p>`:'';
+const num=(id,l,hint,v)=>`<label for="${id}">${l}<input id="${id}" data-f="${id}" inputmode="decimal" autocomplete="off" value="${esc(v)}"><small>${hint}</small></label>`;
+
+/* ---------- Drills use the user's own plan at the halfway point ---------- */
+function half(){const s=begin(S.f),h=Math.max(0,Math.min(Math.round(s.n/2),s.n-R.exit-1));while(s.m<h)step(s);return s}
+const DRILLS=[
+ {k:'dip',title:'Markets fall 15%',view(){const s=half(),a=s.eq;EV.dip.go(s);const c=cushion(s);return{lines:a>1?[['Your equity slice',rs(a)+' to '+rs(s.eq)],['Your '+thing(),c>=0?'still funded, '+rs(c)+' ahead':rs(-c)+' short']]:[['Your equity slice','none'],['Your '+thing(),'not affected']],
+  say:{a:['Keep to the plan','Your '+thing()+' stays funded. The slice was sized for a fall much worse than this.'],b:['Sell everything',a>1?'You’d lock in a '+rs(a-s.eq)+' loss. You’d still arrive, because the slice is small.':'You hold no equity, so there is nothing to sell.'],c:['Buy more equity','Arrive would show you the cost and decline. Past your limit, a deep fall could cost you the '+thing()+'.']}}},sample:'Plan pe raho. '+'Paisa safe hai.'},
+ {k:'price',title:'The price jumps',view(){const s=half();EV.price.go(s);const c=cushion(s),r=review(s),m=r&&r.opts.find(o=>o.id==='more'),w=r&&r.opts.find(o=>o.id==='wait');const ex=m?up(solve(s,{out:true})-s.pay,5):0;return{lines:[['New price that day',rs(s.price)],['Your plan',c>=0?'still funded, '+rs(c)+' ahead':rs(-c)+' short']],
+  say:{a:['Save a bit more',m?'About '+rs(ex)+' more a month would close it.':'You wouldn’t need to. Your cushion covers it.'],b:['Wait a little',w?w.label.replace('Wait ','')+' would close it without paying more.':'You wouldn’t need to wait.'],c:['Take a loan','A loan closes the gap but adds interest. Arrive never offers one when you’re short.']}}},sample:'Thoda wait kar lunga. No loan.'},
+ {k:'job',title:'You miss two paydays',view(){const s=half();EV.job.go(s);const c=cushion(s,{out:true});return{lines:[['Payments','paused, no penalty'],['Your plan',c>=0?'still funded, '+rs(c)+' ahead':rs(-c)+' short for now']],
+  say:{a:['Pause and replan','We move any equity to debt and wait. When you’re paid again, you choose how to catch up.'],b:['Take the money out','It’s your money, so you can. Your '+thing()+' would need a new date.'],c:['Borrow to keep paying','Arrive wouldn’t suggest it. Interest would cost more than the pause.']}}},sample:'Pause karo, ghabrao mat. Naukri mil jayegi.'}];
+
+/* ---------- Screens ---------- */
+const V={
+goal:()=>`${head('What are you saving for?')}
+<p>Say it your way, in Hindi, English or both.</p>
+<label for="text">Your goal<textarea id="text" data-f="text">${esc(S.f.text)}</textarea></label>${err()}
+<p class="sm">Or try one of these:</p>
+<div class="chips">${['Laptop for ₹75,000 in 14 months, saved ₹20,000','मुझे दिसंबर 2028 तक बाइक लेनी है, 40 हज़ार हैं','Course fees 1.5 lakh in 2 years, I have ₹30,000'].map(t=>`<button data-act="eg" data-t="${esc(t)}">${t}</button>`).join('')}</div>
+<div class="acts">${btn('read','Continue')}</div>`,
+
+check(){const f=S.f,t=k=>f.src[k]?'You said this':k==='price'&&f.price?'Sample price. Please check it':k==='g'?'Our assumption for this kind of goal':'Please add this';
+ return`${head('Is this right?')}
+<label for="item">Goal<select id="item" data-f="item">${f.item?'':'<option value="">Choose one</option>'}${Object.entries(ITEMS).map(([k,v])=>`<option value="${k}" ${k===f.item?'selected':''}>${v[0]}</option>`).join('')}</select><small>${t('item')}</small></label>
+<label for="n">Buy it by<select id="n" data-f="n">${f.n?'':'<option value="">Choose a month</option>'}${Array.from({length:31},(_,i)=>i+6).map(m=>`<option value="${m}" ${m===+f.n?'selected':''}>${lab(m)} (${m} months)</option>`).join('')}</select><small>${f.far?'Arrive plans 6 to 36 months ahead, so we used the nearest month':t('n')}</small></label>
+${num('price','Price today (₹)',t('price'),f.price)}
+${num('g','Price growth a year (%)',t('g'),f.g)}
+${num('saved','Saved so far (₹)',t('saved'),f.saved)}
+<div class="box" id="tp">${trueprice()}</div>${err()}
+<div class="acts">${btn('toYou','Yes, that’s it')}${btn('goto:goal','Start again','soft')}</div>`},
+
+you(){const f=S.f,g=(k,a)=>`<div class="seg">${a.map(([v,l])=>`<button data-act="set" data-k="${k}" data-v="${v}" aria-pressed="${f[k]===v}">${l}</button>`).join('')}</div>`;
+ return`${head('A little about you')}
+<p>We ask for these. We never guess them.</p>
+${btn('aarav','Use Aarav’s answers','soft')}
+${num('pay0','What can you save each month? (₹)','Before any changes we suggest',f.pay0)}
+${num('income','What do you earn each month? (₹)','Only used to keep suggestions small',f.income)}
+<div class="lab" role="group" aria-label="Is your pay steady?">Is your pay steady?${g('steady',[['steady','Same each month'],['variable','It varies']])}</div>
+<div class="lab" role="group" aria-label="Do you have an emergency fund?">Do you have an emergency fund?${g('fund',[['yes','Yes'],['no','Not yet']])}</div>${err()}
+<div class="acts">${btn('toGap','See my plan')}${btn('goto:check','Back','soft')}</div>`},
+
+gap(){const f=S.f,d=derive(f),it=thing();
+ const card=(id,t,x,off)=>`<button class="opt" data-act="choose" data-v="${id}" aria-pressed="${f.choice===id}" ${off?'disabled':''}><b>${t}</b><span>${x}</span>${d.best===id?'<i>Suggested first</i>':''}</button>`;
+ const o=S.all?odds(d.s0):null;
+ const body=d.fits?`<p>Your ${it} should cost <b>${rs(d.goal)}</b> by ${lab(+f.n)}. Saving ${rs(f.pay0)} a month in a debt fund gets you there.</p>${card('keep','Keep '+rs(f.pay0)+' a month','On time, with '+rs(cushion(d.s0))+' to spare and no equity')}`:
+ `<p>Your ${it} should cost <b>${rs(d.goal)}</b> by ${lab(+f.n)}. Three ways to close the gap, none of them risky:</p>
+ ${card('more','Save '+rs(Math.max(1,d.extra))+' more a month','On time, no equity. That’s '+p1(d.extra/f.income*100)+' of your pay')}
+ ${card('wait',d.w0?'Wait '+plural(d.w0,'month'):'Wait longer',d.w0&&d.w?'Arrive in '+lab(+f.n+d.w)+', still '+rs(f.pay0)+' a month':'Not possible within 36 months',!d.w)}
+ ${card('less','Choose a cheaper '+it,'Up to '+rs(d.can)+' today',d.less<=0)}`;
+ const start=f.choice==='more'?`We’d start you at <b>${rs(d.pay)}</b>. The other ${rs(d.pay-d.need)} pays for a safe landing and a cushion.`:f.choice==='less'?`We’d plan for <b>${rs(d.less)}</b>, which leaves a small cushion.`:'';
+ return`${head(d.fits?'You’re on track without any risk':rs(f.pay0)+' a month ends '+rs(d.goal-d.raw)+' short')}${body}
+${start?`<p class="sm">${start}</p>`:''}
+<button class="link" data-act="all" aria-expanded="${S.all}">What if I put it all in equity?</button>
+${o?`<div class="alert"><p>At ${rs(f.pay0)} a month you’d arrive on time about <b>${Math.round(o.ontime*20)*5}%</b> of the time.${o.short>500?` In the worst 1 in 20 runs you’d end about <b>${rs(Math.round(o.short/1000)*1000)}</b> short or worse.`:''}</p><p class="sm">Arrive won’t set this up, because your goal doesn’t need it. Simulated at 11% return and 16% volatility.</p></div>`:''}${err()}
+<div class="acts">${btn('toSlice','Continue')}${btn('goto:you','Back','soft')}</div>`},
+
+slice(){const f=S.f,p=planned(f),max=down(p.limit,100);
+ return`${head('Want a small equity slice?')}
+<p>You don’t need one. Your plan already reaches ${rs(priceAt(p.s,p.s.n))} without it.</p>
+${max>=100?`<label for="slice">Equity slice: <span id="sv">${f.slice?rs(f.slice):'off'}</span><input type="range" id="slice" min="0" max="${max}" step="100" value="${f.slice}"><small>Your limit is ${rs(max)}${f.steady==='variable'?', lower because your pay varies':''}.</small></label>
+<div class="box" id="stress">${stress(f)}</div>`:`<div class="box"><b>Your limit is ₹0</b><p>${f.fund==='no'?'Build an emergency fund first. Until then a surprise bill could force you to sell at a bad time.':p.s.n<=R.exit?'Your date is too close. Equity must be out 6 months before it.':'Your cushion is too small to survive a 40% fall.'}</p></div>`}
+<div class="acts">${btn('toDrill',f.slice?'Continue':'Continue without equity','go','id="sgo"')}${btn('goto:gap','Back','soft')}</div>`},
+
+drill(){const d=DRILLS[S.drill],v=d.view(),pick=S.pick,ls=v.lines;
+ return`<div class="dots" aria-hidden="true">${DRILLS.map((_,i)=>`<i class="${i<=S.drill?'on':''}"></i>`).join('')}</div>
+<p class="who">Practice ${S.drill+1} of 3, not real</p>${head(d.title)}
+<div class="box">${ls.map(l=>`<div class="kv"><span>${l[0]}</span><b>${l[1]}</b></div>`).join('')}</div>
+<p>What would you want to do?</p>
+${Object.entries(v.say).map(([k,x])=>`<button class="opt" data-act="pick" data-v="${k}" aria-pressed="${pick===k}"><b>${x[0]}</b>${pick===k?`<span>${x[1]}</span>`:''}</button>`).join('')}
+${pick?`<label for="note">A note to yourself for that day<input id="note" maxlength="120" autocomplete="off" placeholder="${esc(d.sample)}" value="${esc(S.notes[d.k]?.t||'')}"><small>We’ll show you this first if it really happens.</small></label>`:''}
+<div class="acts">${pick?btn('drill','Save my note'):''}${btn('skip',S.drill<2?'Skip this one':'Skip to my plan','soft')}</div>`},
+
+start(){const s=begin(S.f),r=project(s).rows,goal=priceAt(s,s.n),lazy=make({...s,debt:0,eq:0,sav:+S.f.saved});
+ let b=+S.f.saved;for(let i=0;i<s.n;i++)b=b*Core.F(R.save)+(+S.f.pay0);
+ return`${head('Approve your plan')}
+<p>${rs(s.pay)} a month gets you <b>${rs(goal)}</b> by ${lab(s.n)}, with ${rs(cushion(s))} to spare.</p>
+<div class="box">${mixrow('Now',lazy)}${mixrow('New',s)}</div>
+<div class="box"><b>Where your money sits each month</b>${path(r)}${key}</div>
+<div class="box">${s.eq?`<div class="kv"><span>Equity out</span><b>${lab(s.n-R.exit)}</b></div>`:''}<div class="kv"><span>Debt to savings</span><b>${lab(s.n-R.land)} to ${lab(s.n-1)}</b></div><p class="sm">We’ll ask you again before each of these moves.</p></div>
+${b<goal?`<p class="sm"><b>If you skip this:</b> ${rs(S.f.pay0)} a month in a savings account ends about ${rs(goal-b)} short.</p>`:''}
+<div class="acts">${btn('begin','Approve and start')}${btn('goto:slice','Back','soft')}<p class="sm">Nothing moves until you approve.</p></div>`},
+
+chase(){const s=S.s,c=cushion(s),r=review({...s,no:{},held:-1,settled:s.settled}),cr=S.cricket,need=up(solve(s),5),left=s.n-s.m;
+ const wait=r&&(r.kind!=='land'||s.settled!==s.m);
+ return`${head((cr?'Over ':'Month ')+s.m+' of '+s.n)}
+<div><p class="big" style="font-size:46px;font-weight:750">${rs(tot(s))}</p><p>${cr?'chasing':'saved towards'} ${rs(priceAt(s,s.n))} by ${lab(s.n)}</p></div>
+${worm(s)}
+<div class="stat"><div><span class="sm">You need</span><p class="big">${left?rs(need):'–'}</p><span class="sm">${cr?'an over':'a month'}</span></div><div><span class="sm">You save</span><p class="big">${s.pause?'paused':rs(s.pay)}</p><span class="sm">${s.pause?'for '+plural(s.pause,'month'):cr?'an over':'a month'}</span></div></div>
+${wait?`<div class="alert"><b>${r.title}</b>${btn('open','Review the change')}</div>`:`<div class="box"><b>${c>=0?'Nothing to do today':s.pause?'Paused. We’ll replan when you’re paid.':rs(-c)+' short'}</b><p>${c>=0?`You’re ${rs(c)} ahead, counting on zero return from equity.`:'You’re '+rs(-c)+' behind for now.'}</p></div>`}
+<div class="box">${mixrow('Mix',s)}${key}</div>
+<button class="link" data-act="view">${cr?'Not into cricket? Use the plain view':'Switch to the cricket view'}</button>`},
+
+plan(){const s=S.s,r=project(s).rows,past=S.hist.slice(0,-1).map(h=>({m:h[0],...h[2]})),left=s.n-s.m,orig=S.f.item?priceAt(begin(S.f),s.m):0;
+ return`${head('Your plan')}
+<div class="box"><b>Where your money sits each month</b>${path([...past,...r],s.m)}${key}</div>
+<div class="box"><div class="kv"><span>Price today</span><b>${rs(s.price)}</b></div><div class="kv"><span>We planned for</span><b>${rs(orig)}</b></div><div class="kv"><span>Target for ${lab(s.n)}</span><b>${rs(priceAt(s,s.n))}</b></div></div>
+<div class="box"><b>Moves still to come</b>${s.eq>1&&left>R.exit?`<div class="kv"><span>Equity out</span><b>${lab(s.n-R.exit)}</b></div>`:''}${left>0?`<div class="kv"><span>Debt to savings</span><b>${left>R.land?lab(s.n-R.land)+' to ':''}${lab(s.n-1)}</b></div>`:'<p>None. You’re at the finish.</p>'}<p class="sm">Each one waits for your approval.</p></div>
+${s.eq>1?btn('drop','Move my '+rs(s.eq)+' of equity to debt','soft'):''}`},
+
+tip(){const o=S.tipOut;return`${head('Check a tip')}
+<p>Paste a message someone sent you. We’ll show what it does to your ${thing()}.</p>
+<label for="tip">The message<textarea id="tip">${esc(S.tip)}</textarea></label>
+<div class="chips">${['Bhai sab equity mein daal do, double pakka!','Lock it in a 5 year FD','Buy this multibagger share before Friday','F&O se roz ₹2,000 kamao'].map(t=>`<button data-act="egtip" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div>${err()}
+${btn('tip','Check it')}
+${o?`<div class="box" id="res"><b>${o.title}</b>${o.lines.map(l=>`<p>${l}</p>`).join('')}${o.flag?`<p class="bad"><b>${o.flag}</b></p>`:''}</div>${o.card?`<div class="box"><span class="who">Card for the group</span><p>${esc(o.card)}</p>${btn('copy','Copy the card','soft')}<p class="sm" id="copied">It never includes your name, savings or goal amount.</p></div>`:''}${o.ask?`<div class="chips">${o.ask.map(a=>`<button data-act="tipas" data-v="${a[0]}">${a[1]}</button>`).join('')}</div>`:''}`:''}`},
+
+log(){const ok=S.log.filter(l=>l.k==='ok').length;return`${head('What happened')}
+<p>${plural(ok,'change')} approved by you. <b>None</b> made without you.</p>
+<ol class="log">${[...S.log].reverse().map(l=>`<li><span class="who">${lab(l.m)}</span><p>${esc(l.t)}</p></li>`).join('')}</ol>`},
+
+alert(){const s=S.s,e=S.ev,r=review(s),it=thing(),c=cushion(s),note=e&&S.notes[e.k];
+ let top='',calm='';
+ if(e){
+  const T={dip:s.eq>1||e.eq>1?`Markets fell 15% this month`:'Markets fell 15%. You hold no equity',rally:'Markets rose 25%',price:`Your ${it} now costs more`,rate:'Interest rates fell',job:'Your pay has stopped',raise:'You got a raise',tax:`GST on your ${it} was cut`}[e.k];
+  const L={dip:e.eq>1?`Your equity slice went from ${rs(e.eq)} to ${rs(e.eq*.85)}.`:'This doesn’t touch your goal.',rally:e.eq>1?`Your equity slice went from ${rs(e.eq)} to ${rs(e.eq*1.25)}.`:'You hold no equity, so nothing changes. You didn’t need the rally to arrive.',price:`It’s ${rs(s.price)} today. We had planned for ${rs(e.price)}. The new target is <b>${rs(priceAt(s,s.n))}</b>.`,rate:`Your debt fund now earns ${p1(s.rd*100)} a year. That costs your plan ${rs(e.c-c)}.`,job:'Take a breath. Your savings are safe.',raise:`${rs(s.gain||0)} more a month.`,tax:`It’s ${rs(s.price)} today, down from ${rs(e.price)}.`}[e.k];
+  top=`${head(T)}<p>${L}</p>${note?`<div><p class="who">You, ${s.m?plural(s.m,'month')+' ago':'earlier'}</p><p class="say">“${esc(note.t)}”</p></div>`:''}`;
+  calm=`<div class="box"><b>Nothing to do</b><p>${c>=0?`Your ${it} is still fully funded, and you’re <b>${rs(c)}</b> ahead.`:`You’re ${rs(-c)} behind for now.`}</p></div>`;
+ }
+ if(!r)return`${top||head('Nothing to do')}${calm}<div class="acts">${btn('home',S.cricket?'Back to the chase':'Back to my plan')}</div>`;
+ const same=Math.abs(r.now.eq-r.after.eq)<1&&Math.abs(r.now.sav-r.after.sav)<1;
+ return`${top?top+`<h3>${r.title}</h3>`:head(r.title)}<p>${r.why}</p>
+${same?'':`<div class="box">${mixrow('Now',r.now)}${mixrow('New',r.after)}</div>`}
+${r.also.length?`<div class="box">${r.also.map(a=>`<div class="kv"><span>${a[0]}</span><b>${a[1]}</b></div>`).join('')}</div>`:''}
+<p class="sm"><b>If you skip this:</b> ${r.skip}</p>
+<div class="acts">${btn('ok:'+r.opts[0].id,r.opts[0].label)}<div class="${r.opts[1]?'two':''}" style="display:grid">${r.opts[1]?btn('ok:'+r.opts[1].id,r.opts[1].label,'soft'):''}${btn('no','Not now','soft')}</div></div>`},
+
+done(){const s=S.s,g=priceAt(s,s.n),ok=S.log.filter(l=>l.k==='ok').length;return`${head('You’ve arrived')}
+<p>It’s ${lab(s.m)}, and your ${thing()} is fully funded.</p>${worm(s)}
+<div class="box"><div class="kv"><span>You saved</span><b>${rs(tot(s))}</b></div><div class="kv"><span>It costs</span><b>${rs(g)}</b></div><div class="kv"><span>Left over</span><b>${rs(tot(s)-g)}</b></div><div class="kv"><span>Changes you approved</span><b>${ok}</b></div><div class="kv"><span>Loan needed</span><b>None</b></div></div>
+<div class="alert"><b>You count in the Arrival Rate</b><p class="sm">We’d publish how many people reached a goal like yours on time, and how many didn’t. Never your name or amounts.</p></div>
+<div class="acts">${btn('restart','Set another goal')}${btn('tab:log','See what happened','soft')}</div>`}
+};
+function trueprice(){const f=S.f;return+f.price>0&&+f.n&&f.g!==''?`<div class="kv"><span>Price today</span><b>${rs(f.price)}</b></div><div class="kv"><span>Likely price in ${lab(+f.n)}</span><b>${rs(f.price*(1+f.g/100)**(f.n/12))}</b></div><p class="sm">Arrive checks this every month.</p>`:'<p>Add a price and a date to see your real target.</p>'}
+function stress(f){const s=begin(f);return f.slice?`<b>If equity fell 40%</b><p>You’d still arrive on time, with ${rs(cushion(s,{stress:1}))} to spare.</p><p class="sm">If equity goes nowhere, you’d have ${rs(cushion(s))} to spare. The plan never counts on it growing.</p>`:`<b>No equity</b><p>You arrive with ${rs(cushion(s))} to spare, and market falls can’t touch it.</p>`}
+
+/* ---------- Tips ---------- */
+function checkTip(t,force){
+ const x=t.toLowerCase(),s=S.s,it=thing(),left=s.n-s.m,ends=lab(s.n);
+ const flag=/pakka|guarante|assured|sure ?shot|double|risk ?free|100 ?%|पक्का|fixed return/.test(x)?'“'+(x.match(/pakka|guarante\w*|assured|sure ?shot|double|risk ?free|100 ?%|पक्का|fixed return/)[0])+'” is a warning sign. No one can promise returns.':'';
+ const kind=force||(/f&o|f and o|futures|options|intraday|option /.test(x)?'fno':/crypto|bitcoin|coin/.test(x)?'coin':/loan|emi|udhaar/.test(x)?'loan':/share|stock|multibagger|ipo|breakout/.test(x)?'share':/\bfd\b|fixed deposit|lock/.test(x)?'fd':/equity|nifty|sip|mutual|market|small ?cap|mid ?cap|sab .*daal|all in/.test(x)?'eq':'');
+ const plan=`Your plan: <b>${cushion(s)>=0?'on track, '+rs(cushion(s))+' ahead':rs(-cushion(s))+' short, with a fix ready'}</b>.`;
+ if(kind==='eq'||kind==='share'||kind==='coin'){const o=odds(s),q=Math.round(o.ontime*20)*5;
+  const say=q>=100?'almost always, because you’re nearly there':'about '+q+'% of the time';
+  return{title:kind==='eq'?'Putting it all in equity':'Putting it all in one '+(kind==='coin'?'coin':'share'),flag,lines:[plan,`All in equity: on time <b>${say}</b>.${o.short>500?' In the worst 1 in 20 runs you’d end about '+rs(Math.round(o.short/500)*500)+' short or worse.':''}`,...(kind==='eq'?[]:[`One ${kind==='coin'?'coin':'share'} usually swings far more than the whole market, so expect worse odds than that. We don’t give views on ${kind==='coin'?'coins':'shares'}.`])],
+   card:`Tip check: going all in on equity with ${plural(left,'month')} left reaches the goal on time ${q>=100?'almost always':'about '+q+'% of the time'} in a simulation. No one can promise returns.`}}
+ if(kind==='fno')return{title:'Trading futures and options',flag:flag||'Daily income claims are a warning sign.',lines:[plan,'SEBI’s 2024 study found about 9 in 10 individual F&O traders lost money over three years.','Arrive never uses F&O for a goal.'],card:'Tip check: SEBI’s 2024 study found about 9 in 10 individual F&O traders lost money over three years.'};
+ if(kind==='fd'){const y=(x.match(/(\d+)\s*(year|yr|saal)/)||[])[1],mo=y*12;return{title:'Locking money in an FD',flag,lines:[plan,y&&mo>left?`A ${y} year FD ends in ${lab(s.m+mo)}, after your ${it} in ${ends}. Breaking it early usually costs a penalty.`:`An FD can work if it ends before ${ends}. Check the penalty for breaking it early.`],card:'Tip check: before you lock money in an FD, make sure it ends before you need it.'}}
+ if(kind==='loan')return{title:'Borrowing for it',flag,lines:[plan,cushion(s)>=0?'You don’t need a loan. Your plan pays for it in full.':'Waiting a little or saving a little more costs less than interest.'],card:'Tip check: a loan gets it sooner, but interest makes it cost more. Check if waiting a few months would do.'};
+ return{title:'I’m not sure what this asks you to do',flag,lines:['Which is closest?'],ask:[['eq','Put money in equity'],['share','Buy one share'],['fd','Lock it in an FD'],['loan','Take a loan']]};
+}
+
+/* ---------- Rendering ---------- */
+let last='';
+function render(keep){
+ const run=!!S.s,scr=S.screen==='home'?S.tab:S.screen,app=$('app'),y=app.scrollTop;
+ app.className=keep?'still':'';
+ app.innerHTML=V[scr]();
+ $('when').textContent=run?lab(S.s.m):'Practice money only';
+ const tabs=$('tabs');tabs.hidden=!run;
+ if(run)tabs.innerHTML=[['chase',S.cricket?'Chase':'Progress'],['plan','Plan'],['tip','Check a tip'],['log','Log']].map(t=>`<button data-act="tab:${t[0]}" ${S.screen==='home'&&S.tab===t[0]?'aria-current="page"':''}>${t[1]}</button>`).join('');
+ app.scrollTop=keep?y:0;
+ if(!keep&&last&&last!==scr)app.querySelector('h2')?.focus({preventScroll:true});
+ last=scr;panels();
+}
+function panels(){
+ const run=!!S.s,done=run&&S.screen==='done',off=run&&!done?'':'disabled';
+ $('dir').innerHTML=`<h2>Make things happen</h2>
+<p>${done?'You reached the date. Start over to try another path.':run?'Move time forward, or trigger a shock and see what Arrive asks.':'Set up a plan on the phone, or jump straight into Aarav’s.'}</p>
+<div class="grid time">${[['1','Next month'],['6','6 months'],['99','Finish']].map(b=>`<button data-act="time:${b[0]}" ${off}>${b[1]}</button>`).join('')}</div>
+<div class="grid evs">${Object.entries(EV).filter(([k])=>k!=='tax'||!S.f.item||S.f.item==='bike').map(([k,e])=>`<button data-act="ev:${k}" ${off}>${e.name}<small>${e.sub}</small></button>`).join('')}</div>
+${btn('jump','Jump to Aarav at month 12','wide')}${btn('restart','Start over','wide')}
+<p class="sm">Time stops whenever something needs approval. If you move on without answering, nothing is moved. Equity stays flat unless you trigger a change.</p>`;
+ const f=S.f,ready=+f.price>0&&+f.n&&f.g!==''&&f.saved!=='';
+ const full=ready&&f.pay0!==''&&+f.income>0;
+ let li=[['1. Price the goal','Today’s price, grown at its own rate',ready?rs(f.price*(1+f.g/100)**(f.n/12)):'–']];
+ if(full){const p=planned(f),d=p,ch={more:rs(p.s.pay)+' a month',wait:lab(p.s.n),less:rs(p.s.price)+' price',keep:'No gap'}[f.choice]||(d.fits?'No gap':rs(d.goal-d.raw)+' gap');
+  li.push(['2. Test the safe plan',`All in debt at ${rs(f.pay0)} a month`,rs(d.raw)],['3. Close the gap','Save more, then wait, then cut the price',ch],['4. Size any equity',f.fund&&f.steady?`${rs(p.full)} survives a 40% fall, × ${p.k} for your situation`:'Largest slice that survives a 40% fall',f.fund&&f.steady&&f.choice?rs(p.limit)+' limit':'–'],['5. Land early','Equity out 6 months before, savings by the end',lab(p.s.n-R.exit)])}
+ else li.push(['2. Test the safe plan','All in debt, landing in savings','–'],['3. Close the gap','Save more, then wait, then cut the price','–'],['4. Size any equity','Largest slice that survives a 40% fall','–'],['5. Land early','Equity out 6 months before the date','–']);
+ const s=S.s;
+ $('core').innerHTML=`<h2>Inside Arrive Core</h2><p>Fixed rules set every amount.</p>
+<ol class="steps">${li.map(l=>`<li><b>${l[0]}</b><b>${l[2]}</b><span>${l[1]}</span></li>`).join('')}</ol>
+${s?`<div class="rule"><b>Right now</b><div class="kv"><span>Target</span><b>${rs(priceAt(s,s.n))}</b></div><div class="kv"><span>On course for</span><b>${rs(project(s).end)}</b></div><div class="kv"><span>${cushion(s)<0?'Short by':'Cushion'}</span><b>${rs(Math.abs(cushion(s)))}</b></div></div>`:''}
+${s&&S.ev?`<div class="rule"><b>Rule used</b><p>${EV[S.ev.k].rule}</p></div>`:''}
+<p class="sm">In the real product, AI would read the sentence and write the explanations. Here a small script on this page stands in for it.</p>`;
+}
+
+/* ---------- Actions ---------- */
+const note=(t,k='i')=>S.log.push({m:S.s.m,t,k});
+const mark=()=>{const s=S.s,h=[s.m,tot(s),{debt:s.debt,eq:s.eq,sav:s.sav}];if(S.hist.at(-1)?.[0]===s.m)S.hist.pop();S.hist.push(h)};
+const go=(scr,tab)=>{S.screen=scr;if(tab)S.tab=tab;S.err='';render()};
+const see=()=>{const t=$('phone').getBoundingClientRect().top;if(innerWidth<1120&&(t<-40||t>innerHeight*.4))$('phone').scrollIntoView({block:'start'})};
+const showTip=()=>$('res')?.scrollIntoView({block:innerWidth<700?'center':'start'});
+const fail=t=>{S.err=t;render(true);$('app').querySelector('.err')?.scrollIntoView({block:'nearest'})};
+const val=v=>+String(v).replace(/[₹,\s]/g,'');
+function startPlan(){S.s=begin(S.f);S.hist=[];S.log=[];S.ev=null;S.tipOut=null;note('Approved the plan: '+rs(S.s.pay)+' a month to '+lab(S.s.n)+(S.s.eq?', with '+rs(S.s.eq)+' in equity':', with no equity'),'ok');mark()}
+function lapse(){ // moving on without answering
+ const s=S.s,r=review(s);if(!r)return;
+ note('No answer to “'+r.title+'”. Nothing moved.');dismiss(r);
+}
+function dismiss(r){const s=S.s;if(r.kind==='exit')s.held=s.m;else if(r.kind==='land')s.settled=s.m;else if('job raise tax'.includes(r.kind))s.ask='';else s.no[r.kind]=true}
+function settle(){const s=S.s;if(review(s))return go('alert');if(s.m>=s.n)return go(cushion(s)>=-1?'done':'home','chase');go('home','chase')}
+const A={
+ eg:(_,b)=>{S.f.text=b.dataset.t;S.err='';render(true)},
+ read(){const t=S.f.text.trim();if(!t)return fail('Type what you’re saving for.');
+  const o=read(t);if(!o.item&&o.n===undefined&&o.price===undefined)return fail(/double|guarant|return|profit/i.test(t)?'Arrive can’t aim for a return. Tell us what the money is for, such as a bike or a course.':'We didn’t catch that. Try naming the thing and the month, such as “laptop by June 2028”.');
+  const f=S.f={...blank(),text:t,...o,src:o.src};
+  if(f.n!==''&&(f.n<6||f.n>36)){f.far=1;f.n=Math.min(36,Math.max(6,f.n))}
+  if(f.item){if(f.price==='')f.price=ITEMS[f.item][1];f.g=ITEMS[f.item][2]}
+  go('check')},
+ toYou(){const f=S.f;if(!f.item)return fail('Choose what the goal is.');if(!+f.n)return fail('Choose a month.');if(!(f.price>=1000&&f.price<=1e7))return fail('Enter a price between ₹1,000 and ₹1 crore.');if(!(f.g!==''&&f.g>=0&&f.g<=30))return fail('Enter price growth between 0 and 30%.');if(f.saved===''||!(f.saved>=0&&f.saved<=1e7))return fail('Enter what you’ve saved so far. Zero is fine.');go('you')},
+ aarav(){Object.assign(S.f,{pay0:3000,income:35000,steady:'variable',fund:'yes'});S.err='';render(true)},
+ set(_,b){S.f[b.dataset.k]=b.dataset.v;S.f.slice=0;render(true)},
+ toGap(){const f=S.f;if(f.pay0===''||!(f.pay0>=0&&f.pay0<=1e6))return fail('Enter what you can save each month.');if(!(f.income>0&&f.income<=1e7))return fail('Enter what you earn each month.');if(+f.pay0>+f.income)return fail('You can’t save more than you earn. Check those two amounts.');if(!f.steady||!f.fund)return fail('Answer the two questions about your pay and emergency fund.');
+  f.choice=derive(f).best;f.slice=0;S.all=false;go('gap')},
+ choose(_,b){S.f.choice=b.dataset.v;S.f.slice=0;render(true)},
+ all(){S.all=!S.all;render(true)},
+ toSlice(){go('slice')},
+ toDrill(){S.drill=0;S.pick='';go('drill')},
+ pick(_,b){const n=$('note');if(n)keepNote(n.value);S.pick=b.dataset.v;render(true)},
+ drill(){const d=DRILLS[S.drill],n=$('note').value.trim();S.notes[d.k]={t:n||d.sample};next()},
+ skip(){delete S.notes[DRILLS[S.drill].k];next()},
+ begin(){startPlan();go('home','chase')},
+ open(){const s=S.s;s.no={};s.held=-1;go('alert')},
+ view(){S.cricket=!S.cricket;render(true)},
+ home(){S.s.m>=S.s.n?settle():go('home','chase')},
+ no(){const r=review(S.s);if(r){note('Said “not now” to “'+r.title+'”. Nothing moved.');dismiss(r)}S.ev=null;review(S.s)?go('alert'):S.s.m>=S.s.n?settle():go('home','chase')},
+ drop(){const s=S.s,x=s.eq;s.debt+=x;s.eq=0;s.slice=0;note('Moved '+rs(x)+' from equity to debt by choice','ok');mark();render(true)},
+ tip(){S.tip=$('tip').value;if(!S.tip.trim())return fail('Paste or type a message first.');S.err='';S.tipOut=checkTip(S.tip);render(true);showTip()},
+ tipas(_,b){S.tipOut=checkTip(S.tip,b.dataset.v);render(true);showTip()},
+ egtip(_,b){S.tip=b.dataset.t;S.err='';S.tipOut=checkTip(S.tip);render(true);showTip()},
+ copy(){const done=t=>{$('copied').textContent=t};try{navigator.clipboard.writeText(S.tipOut.card).then(()=>done('Copied. Paste it into the group.'),()=>done('Copying is blocked here. Select the text above instead.'))}catch{done('Copying is blocked here. Select the text above instead.')}},
+ restart(){S=fresh();render();see()},
+ jump(){S=fresh();S.f={...blank(),...read(SAMPLE)};S.f.price=ITEMS.bike[1];S.f.g=5;Object.assign(S.f,{pay0:3000,income:35000,steady:'variable',fund:'yes',choice:'more',slice:3000});
+  S.notes={dip:{t:'Plan pe raho. Bike ka paisa safe hai.'},price:{t:'Thoda zyada bacha lunga. No loan.'},job:{t:'Pause karo, ghabrao mat.'}};
+  startPlan();while(S.s.m<12){step(S.s);mark()}go('home','chase');see()},
+ goto:k=>go(k),
+ tab:k=>go('home',k),
+ ok(id){const s=S.s,r=review(s),o=r&&r.opts.find(x=>x.id===id);if(!o)return go('home','chase');o.go(s);note(o.log,'ok');s.no={};S.ev=null;mark();settle()},
+ time(k){const s=S.s;lapse();S.ev=null;if(s.m>=s.n){settle();return see()}
+  for(let i=0;i<+k&&s.m<s.n;i++){step(s);mark();if(review(s))break}
+  settle();see()},
+ ev(k){const s=S.s;lapse();s.no={};s.ask='';const e={k,eq:s.eq,price:s.price,c:cushion(s)};EV[k].go(s);S.ev=e;note(EV[k].name);mark();go('alert');see()}
+};
+function keepNote(v){const d=DRILLS[S.drill];if(v.trim())S.notes[d.k]={t:v.trim()}}
+function next(){S.pick='';if(S.drill<2){S.drill++;go('drill');render()}else go('start')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const[a,x]=b.dataset.act.split(':');A[a](x,b)});
+$('app').addEventListener('input',e=>{const t=e.target,k=t.dataset.f;
+ if(k==='text')S.f.text=t.value;
+ else if(k==='item'){const f=S.f;f.item=t.value;if(!f.src.price)f.price=ITEMS[t.value][1];f.g=ITEMS[t.value][2];render(true);$('item').focus()}
+ else if(k==='n'){S.f.n=+t.value;S.f.far=0;$('tp').innerHTML=trueprice();panels()}
+ else if(k){const v=val(t.value);S.f[k]=t.value.trim()===''||isNaN(v)?'':v;S.f.choice='';if($('tp'))$('tp').innerHTML=trueprice();panels()}
+ else if(t.id==='slice'){S.f.slice=+t.value;$('sv').textContent=S.f.slice?rs(S.f.slice):'off';$('stress').innerHTML=stress(S.f);$('sgo').textContent=S.f.slice?'Continue':'Continue without equity'}
+ else if(t.id==='note')keepNote(t.value);
+ else if(t.id==='tip')S.tip=t.value;
+});
+function boot(d){if(d&&d.f&&d.screen)S={...fresh(),...d};render()}
+window.claude?.hot?.snapshot(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
