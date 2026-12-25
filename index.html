@@ -450,7 +450,7 @@ ${r.also.length?`<div class="box">${r.also.map(a=>`<div class="kv"><span>${a[0]}
 done(){const s=S.s,g=priceAt(s,s.n),ok=S.log.filter(l=>l.k==='ok').length;return`${head('You’ve arrived')}
 <p>It’s ${lab(s.m)}, and your ${thing()} is fully funded.</p>${worm(s)}
 <div class="box"><div class="kv"><span>You saved</span><b>${rs(tot(s))}</b></div><div class="kv"><span>It costs</span><b>${rs(g)}</b></div><div class="kv"><span>Left over</span><b>${rs(tot(s)-g)}</b></div><div class="kv"><span>Changes you approved</span><b>${ok}</b></div><div class="kv"><span>Loan needed</span><b>None</b></div></div>
-<div class="alert"><b>You count in the Arrival Rate</b><p class="sm">We’d publish how many people reached a goal like yours on time, and how many didn’t. Never your name or amounts.</p></div>
+<div class="alert"><b>You count in the Arrival Rate</b><p class="sm">Never your name or your amounts.</p></div>
 <div class="acts">${btn('restart','Set another goal')}${btn('tab:log','See what happened','soft')}</div>`}
 };
 function trueprice(){const f=S.f;return+f.price>0&&+f.n&&f.g!==''?`<div class="kv"><span>Price today</span><b>${rs(f.price)}</b></div><div class="kv"><span>Likely price in ${lab(+f.n)}</span><b>${rs(f.price*(1+f.g/100)**(f.n/12))}</b></div><p class="sm">Arrive checks this every month.</p>`:'<p>Add a price and a date to see your real target.</p>'}
